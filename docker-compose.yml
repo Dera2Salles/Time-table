@@ -1,0 +1,72 @@
+services:
+
+  mysql-timetable:
+    image: mysql:8.0
+    container_name: mysql_timetable
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: timetable_db
+      MYSQL_USER: timetable
+      MYSQL_PASSWORD: timetable_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_timetable_data:/var/lib/mysql
+    networks:
+      - db_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mysql-dianah:
+    image: mysql:8.0
+    container_name: mysql_dianah
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: dianah_db
+      MYSQL_USER: dianah
+      MYSQL_PASSWORD: dianah_pass
+    ports:
+      - "3307:3306"        
+    volumes:
+      - mysql_dianah_data:/var/lib/mysql
+    networks:
+      - db_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres-timetable:
+    image: postgres:14.18
+    container_name: postgres_timetable
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: timetable_db
+      POSTGRES_USER: timetable
+      POSTGRES_PASSWORD: timetable_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_timetable_data:/var/lib/postgresql/data
+    networks:
+      - db_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U timetable -d timetable_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_timetable_data:
+  mysql_dianah_data:
+  postgres_timetable_data:
+
+networks:
+  db_network:
+    driver: bridge
